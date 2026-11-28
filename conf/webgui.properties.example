@@ -3,6 +3,8 @@
 
 webgui.auth.enabled=true
 webgui.admin.user=admin
+# Only behind your own reverse proxy: trust X-Forwarded-For for rate limiting/lockout.
+webgui.trustProxy=false
 
 # Preferred: provide the plaintext password only to the WebGUI process.
 # Example without placing the value in this file or in command history:

@@ -7,16 +7,22 @@
 # Ensure we are in the project root where status.html is generated
 cd "$(dirname "$0")/.."
 
-# Default port
+# Default port; BIND=127.0.0.1 restricts the monitor to this host
 PORT=8000
+BIND="0.0.0.0"
 while [[ $# -gt 0 ]]; do
     case $1 in
         --port)
             PORT="$2"
             shift 2
             ;;
+        --bind)
+            BIND="$2"
+            shift 2
+            ;;
         --help|-h)
-            echo "Usage: $0 [--port PORT] | [PORT]"
+            echo "Usage: $0 [--port PORT] [--bind ADDRESS] | [PORT]"
+            echo "Serves only the status/report HTML files and reports/, never conf/, data/ or logs."
             exit 0
             ;;
         *)
@@ -74,8 +80,32 @@ if command -v lsof &>/dev/null; then
     fi
 fi
 
-# Start HTTP server
-$PYTHON_CMD -m http.server $PORT 2>&1
+# Start HTTP server. Plain "http.server" would expose the whole project root
+# (conf/ with credentials, data/ journals, logs), so only allow-listed paths are served.
+$PYTHON_CMD - "$PORT" "$BIND" <<'PY' 2>&1
+import http.server, posixpath, sys, urllib.parse
+
+ROOT_FILES = {"status.html", "migration_report.html", "verification_report.html",
+              "deletion_report.html", "migration_plan.html"}
+
+def allowed(raw_path):
+    path = posixpath.normpath(urllib.parse.unquote(urllib.parse.urlsplit(raw_path).path)).lstrip("/")
+    return path in ROOT_FILES or path == "reports" or (path.startswith("reports/") and ".." not in path.split("/"))
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def send_head(self):
+        if self.path in ("", "/"):
+            self.send_response(302)
+            self.send_header("Location", "/status.html")
+            self.end_headers()
+            return None
+        if not allowed(self.path):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
+http.server.ThreadingHTTPServer((sys.argv[2], int(sys.argv[1])), Handler).serve_forever()
+PY
 
 echo ""
 echo "Monitor stopped."

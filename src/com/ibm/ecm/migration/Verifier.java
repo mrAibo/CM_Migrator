@@ -124,7 +124,7 @@ public class Verifier {
     /** Shared throwing verifier core used by CLI, WebGUI, and internal callers. */
     public static void run(String configPath) throws Exception {
         // Zeige den Start Banner
-        System.out.println(ConsoleUI.banner("2.2.1"));
+        System.out.println(ConsoleUI.banner(OperatorConsole.VERSION));
         System.out.println(ConsoleUI.info("Verification Tool (Robust Mode)"));
 
         consoleLogger.info("Starting Verification Tool (Robust Mode)...");
@@ -892,10 +892,10 @@ public class Verifier {
     
             // short partsId = item.dataId(com.ibm.mm.sdk.common.DKConstant.DKCMNAMESPACEATTR, com.ibm.mm.sdk.common.DKConstant.DKCMDKPARTS);
             short partsId = item.dataId("ATTR", "DKParts");
-            if (partsId == 0) return null; // No parts
+            if (partsId == 0) return MigrationItem.NO_PARTS_CHECKSUM;
     
             DKParts parts = (DKParts) item.getData(partsId);
-            if (parts == null || parts.cardinality() == 0) return null;
+            if (parts == null || parts.cardinality() == 0) return MigrationItem.NO_PARTS_CHECKSUM;
     
             class PartWrapper {
                 DKLobICM part;
@@ -991,7 +991,7 @@ public class Verifier {
                 // ---------------------------------------------------------------------
             }
     
-            if (!hasParts) return null;
+            if (!hasParts) return MigrationItem.NO_PARTS_CHECKSUM;
     
             // --- TIMING PATCH: sample log every 500 processed items ---
             int sampleNo = counters.hashSamples.incrementAndGet();

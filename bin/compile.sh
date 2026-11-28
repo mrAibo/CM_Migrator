@@ -5,6 +5,7 @@
 # =============================================================================
 
 set -e  # Exit on error
+set -o pipefail  # keep the javac exit code in the `| tee` pipeline
 
 # Ensure we are in the project root
 cd "$(dirname "$0")/.."

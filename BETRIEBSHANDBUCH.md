@@ -263,9 +263,9 @@ Für `PROFILE` selbst existiert kein Code-Default. Der Vorlagenwert ist keine au
 | Property | Pflicht | Standardwert | Bedeutung | Sicherheitshinweis |
 |---|---|---|---|---|
 | `MIGRATE_ITEMTYPES` | ja im unterstützten Betrieb | leer im Config-Modell | Mapping `SourceType:DestinationType`; mehrere Einträge komma­getrennt | explizit setzen; leer migriert praktisch nicht „alle“ |
-| `OPERATION_MODE` | nein | `MIGRATE` | `MIGRATE`, `DELETE` oder Snapshot-Tracewert `VERIFY` | `DELETE` löscht Source-Objekte |
+| `OPERATION_MODE` | nein | `MIGRATE` | `MIGRATE`, `DELETE` oder Snapshot-Tracewert `VERIFY` | `DELETE` löscht nur Source-Objekte mit Journalstatus `SUCCESS`; nicht migrierte Treffer bleiben stehen und zählen als Delete-Residuen |
 | `FILTER_PREDICATE` | nein | leer | XQPE-Prädikat, an `/<ItemType>` angehängt | kein SQL; nur geprüfte Prädikate verwenden |
-| `DRY_RUN` | nein | `false` | verhindert reale Source-Löschung im `DELETE`-Pfad | wirkt nicht als Migrations-Dry-Run |
+| `DRY_RUN` | nein | `false` | verhindert reale Source-Löschung im `DELETE`-Pfad | wirkt nicht als Migrations-Dry-Run; nur exakt `false` löscht real, jeder andere Wert (`yes`, `1`, Tippfehler) gilt als `true` |
 | `STREAM_UPLOAD` | nein | `false` | setzt bei `true` eine JVM-Property | der aktuelle Uploader prüft das Enable-Flag nicht; nicht als verlässlicher Schalter behandeln |
 
 ### 6.5 Parallelität
@@ -354,6 +354,7 @@ Der Versand verwendet lokal `mutt`, sonst `mailx`. Fehlen beide oder scheitert d
 | Property / Env | Pflicht | Standardwert | Bedeutung | Sicherheitshinweis |
 |---|---|---|---|---|
 | `webgui.auth.enabled` | empfohlen ja | `true` | Basic-Auth-Schalter | nur explizites `false` deaktiviert; ungültiger Wert bricht ab |
+| `webgui.trustProxy` | nein | `false` | `X-Forwarded-For` als Client-IP verwenden | nur `true` hinter eigenem Reverse-Proxy; sonst umgeht ein gefälschter Header Rate-Limiting/Lockout |
 | `webgui.admin.user` | ja für Auth | Property, dann Env-Fallback `WEBGUI_ADMIN_USER` | Admin-User | fehlender/leerer Wert bricht vor Port-Bind ab |
 | `webgui.admin.password.hash` | Legacy-Alternative | kein Standardwert | exakt 64 Hex-Zeichen SHA-256 | ungesalzen, keine moderne Passwort-KDF; Datei schützen |
 | `webgui.admin.password` / `WEBGUI_ADMIN_PASSWORD` | alternativ | kein Standardwert | Klartextpasswort | Prozess-Env bevorzugen; nicht committen oder als Argument übergeben |
