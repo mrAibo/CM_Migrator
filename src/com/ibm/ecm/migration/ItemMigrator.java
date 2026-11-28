@@ -224,6 +224,8 @@ public class ItemMigrator {
             copyAttributes(sourceItem, destItem, item.getDestItemType());
             copyChildComponents(sourceItem, destItem, item.getDestItemType());
             copyParts(sourceItem, destItem, dkOpt, item, tempFiles, deferredUploads);
+            // copyParts sets a content hash only when parts exist; mark part-less items explicitly
+            if (item.getChecksum() == null) item.setChecksum(MigrationItem.NO_PARTS_CHECKSUM);
 
             tCopy = System.currentTimeMillis() - t2;
 

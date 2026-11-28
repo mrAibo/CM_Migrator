@@ -35,6 +35,12 @@ public class MigrationItem {
         return destItemType;
     }
     
+    /**
+     * Checksum for items without content parts. Verifier and migrator use the same value, so a
+     * part-less item verifies OK instead of always MISMATCH (which looped with AUTO_MARK).
+     */
+    public static final String NO_PARTS_CHECKSUM = "NO_PARTS";
+
     public String getChecksum() {
         return checksum;
     }

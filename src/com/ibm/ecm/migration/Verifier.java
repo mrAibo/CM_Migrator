@@ -892,10 +892,10 @@ public class Verifier {
     
             // short partsId = item.dataId(com.ibm.mm.sdk.common.DKConstant.DKCMNAMESPACEATTR, com.ibm.mm.sdk.common.DKConstant.DKCMDKPARTS);
             short partsId = item.dataId("ATTR", "DKParts");
-            if (partsId == 0) return null; // No parts
+            if (partsId == 0) return MigrationItem.NO_PARTS_CHECKSUM;
     
             DKParts parts = (DKParts) item.getData(partsId);
-            if (parts == null || parts.cardinality() == 0) return null;
+            if (parts == null || parts.cardinality() == 0) return MigrationItem.NO_PARTS_CHECKSUM;
     
             class PartWrapper {
                 DKLobICM part;
@@ -991,7 +991,7 @@ public class Verifier {
                 // ---------------------------------------------------------------------
             }
     
-            if (!hasParts) return null;
+            if (!hasParts) return MigrationItem.NO_PARTS_CHECKSUM;
     
             // --- TIMING PATCH: sample log every 500 processed items ---
             int sampleNo = counters.hashSamples.incrementAndGet();
