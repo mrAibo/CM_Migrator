@@ -98,7 +98,6 @@ bin/start.sh --> Main
 - **Verifikation und Sicherheit:** `Verifier`, `SourceLookupStatus`, `SourceLookupClassifier`.
 - **Web und Benachrichtigung:** `WebServer`, `AuthHandler`, `EmailNotifier`.
 - **Legacy-/Diagnosewerkzeuge im Produktionsquellbaum:** `RemigrationTool`, `SDKTest`, `StandaloneParserTest`. Diese Namen belegen keine Empfehlung als Operatorweg.
-- **Separater Maven-/Legacy-Prototyp unter `src/main/java`:** `FastBatchItemMigrator`, `ConfigManager`, `ConnectionManager`, `com.example.migrator.journal.MigrationJournal`, `MigrationStatus`, `JdbcItemReader`, `ApiItemWorker`. Dieser Tree wird von `bin/compile.sh` nicht gebaut und gehört nicht zur oben beschriebenen aktuellen Laufzeitarchitektur.
 
 ## 4. Verzeichnisse und Dateien
 
@@ -129,7 +128,7 @@ Code-Defaults für temporäre Dateien: kleine Dateien verwenden `java.io.tmpdir`
 - **Logging:** `conf/log4j2.xml`, `conf/cmblogconfig.properties`; Connector-Logs bleiben ungetrackt.
 - **IBM-Runtime-Ressourcen:** lokale, ignorierte `conf/cmbcmenv.properties`, `conf/cmbicmsrvs.ini` und optional `conf/ibmcmconfig.properties`; aus den neutralen Vorlagen beziehungsweise der freigegebenen Installation erzeugen.
 - **Bereinigter Altbestand:** umgebungsspezifische Migrationsprofile, Config-Backups, Laufreports, Debug-Mails, Statusseiten, Source-Backups, generiertes JAR und historischer Keystore sind am Branch-Tip nicht mehr getrackt. Lokale Operator-Dateien wurden bei der Bereinigung nicht gelöscht. Rotation und History-Purge bleiben separate Aufgaben.
-- **Build-/Legacy-Konfiguration:** `pom.xml` und `tools/proguard.conf`. Der Maven-/Legacy-Tree unter `src/main/java/com/example/migrator/` wird von `bin/compile.sh` nicht gebaut; für dessen `migrator.properties` existiert keine neutrale Vorlage.
+- **Build-Konfiguration:** `tools/proguard.conf` für `bin/build-release.sh`.
 
 ### 4.2 Vollständiges Testinventar
 
@@ -145,7 +144,7 @@ Code-Defaults für temporäre Dateien: kleine Dateien verwenden `java.io.tmpdir`
 
 ### 4.4 Verzeichnisinventar
 
-Getrackte Projektbereiche sind `src/`, `bin/`, `conf/`, `lib/`, `tests/`, `webapp/`, `reports/`, `tools/` und `.github/`. `src/` enthält den aktuellen `com.ibm.ecm.migration`-Tree und zusätzlich den separaten Legacy-Maven-Tree unter `src/main/java`. Zur Laufzeit beziehungsweise beim Build entstehen zusätzlich `data/`, `logs/`, `debug_mail/`, `target/`, temporäre Contentpfade und gegebenenfalls `java_env/`; diese Bereiche bleiben ungetrackt. Ein `docs/`-Verzeichnis ist nicht vorhanden.
+Getrackte Projektbereiche sind `src/`, `bin/`, `conf/`, `lib/`, `tests/`, `webapp/`, `reports/`, `tools/` und `.github/`. `src/` enthält den aktuellen `com.ibm.ecm.migration`-Tree. Zur Laufzeit beziehungsweise beim Build entstehen zusätzlich `data/`, `logs/`, `debug_mail/`, `target/`, temporäre Contentpfade und gegebenenfalls `java_env/`; diese Bereiche bleiben ungetrackt. Ein `docs/`-Verzeichnis ist nicht vorhanden.
 
 ## 5. Installation und Erstinbetriebnahme
 
@@ -206,7 +205,7 @@ bash bin/compile.sh
 ./bin/cm-run.sh status conf/migration.properties
 ```
 
-`bin/compile.sh` kompiliert ausschließlich `src/com/ibm/ecm/migration/`. Der Maven-/Legacy-Tree unter `src/main/java/com/example/migrator/` ist weder im erzeugten `bin/cm-migrator.jar` noch in der aktuellen Testmatrix enthalten.
+`bin/compile.sh` kompiliert ausschließlich `src/com/ibm/ecm/migration/`.
 
 `status` prüft Journalinhalte, nicht IBM-Konnektivität. H2-Warnungen sind als fehlgeschlagener Preflight zu behandeln, auch wenn der Wrapper einzelne H2-Abfragen intern auf `0` zurückfallen lässt.
 
@@ -398,10 +397,6 @@ Die Launcher setzen außerdem interne JVM-Properties wie `cm.migrator.run.config
 
 `cm.migrator.largeFile.failFast` wird nur in einem Kommentar erwähnt; eine Code-Lesestelle wurde nicht gefunden. Es ist daher kein dokumentierter wirksamer Schalter.
 
-### 6.16 Properties des separaten Legacy-Prototyps
-
-Der nicht von `bin/compile.sh` gebaute `com.example.migrator`-Tree liest eigene Keys: `source.cm.database`, `source.cm.user`, `source.cm.password`, `dest.cm.database`, `dest.cm.user`, `dest.cm.password`, `process.writer.threads`, `process.mode`, `process.delete.dryrun` und `target.itemType`. `process.mode` hat dort den Code-Default `COPY`, `process.delete.dryrun` den Default `true`; für die Verbindungswerte existiert keine neutrale vollständige Vorlage. Diese Keys nicht mit `MigrationConfig` mischen und den Prototyp nicht als freigegebenen Betriebsweg verwenden.
-
 ## 7. Credential- und Secret-Handling
 
 Secrets können enthalten sein in:
@@ -585,8 +580,6 @@ Eingangsdaten sind `MIGRATE_ITEMTYPES` und ein optionales XQPE-`FILTER_PREDICATE
 Per-Item-Consumerfehler werden geloggt/journaled und können Retries auslösen. Bleiben Itemfehler übrig, wird der Report noch erzeugt, der Lauf endet danach aber mit `FAILED` und Nonzero-Exit. Unbehandelte Consumer- sowie Producer-/Discovery-Fehler werden zentral gespeichert, fordern Shutdown an und werden nach Cleanup weitergereicht.
 
 Parallelität wird über Threads, Queue, Batch und Pools begrenzt.
-
-Der separate `com.example.migrator`-Prototyp besitzt mit `JdbcItemReader` eine andere, direkte DB2-Discovery. Sie ist nicht Teil von `cm-run.sh`, `bin/compile.sh`, der Safety-Härtungen oder der dokumentierten Tests und wird daher nicht als Alternative empfohlen.
 
 ## 12. Verifikation
 
@@ -1005,7 +998,6 @@ Akzeptanz nur, wenn `ERROR` in keinem technischen Fehlerfall zu Delete führt, `
 - `monitor.sh` exponiert ohne zusätzliche Schutzmaßnahmen das Projektverzeichnis;
 - WebGUI Basic Auth hat kein TLS; SHA-256 ist ungesalzen und nur eine Legacy-Kompatibilitätsgrenze;
 - WebGUI-Run-Snapshots können Credentials dauerhaft hinterlassen;
-- der separate Maven-/Legacy-Tree besitzt eigene COPY/MOVE/DELETE- und Journal-Semantik und ist nicht Teil der aktuellen Safety-Tests;
 - `DATA_DIR`, `LOG_ERRORS_IMMEDIATE`, `AUDIT_PROTOCOL_OUTPUT_DIR`, `PROTOCOL_OUTPUT_DIR` und mehrere historische Optionen haben keine nachgewiesene Laufzeitwirkung;
 - bestehende Java-Deprecation-/Unchecked-Warnungen sind möglich.
 
