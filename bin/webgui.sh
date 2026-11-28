@@ -90,8 +90,14 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Classpath aufbauen
-CLASSPATH="$JAR_FILE:lib/*:conf"
+# Classpath aufbauen (inkl. CM-Connectors für in-process-Migrationen)
+CLASSPATH="$JAR_FILE:lib/*:conf:/opt/IBM/cm87_api/cmgmt/connectors/"
+
+# Native IBM CM Libs für in-process-Migrationen (JNI) — sonst UnsatisfiedLinkError
+CM_LIB_PATH="/opt/IBM/cm87_api/lib"
+if [ -d "$CM_LIB_PATH" ]; then
+    export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$CM_LIB_PATH"
+fi
 
 # Log4j2 Konfiguration
 LOG4J_OPTS="-Dlog4j.configurationFile=conf/log4j2.xml"
@@ -129,6 +135,7 @@ echo ""
 # Server starten
 # shellcheck disable=SC2086  # word-splitting of JVM_OPTS is intentional
 exec "$JAVA_CMD" $JVM_OPTS $LOG4J_OPTS \
+    -Dcm.home="$PROJECT_DIR/conf" \
     -cp "$CLASSPATH" \
     com.ibm.ecm.migration.WebServer \
     --port $PORT

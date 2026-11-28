@@ -98,6 +98,8 @@ echo "---------------------------------------------"
     && cp "$CONF_DIR/cmblogconfig.properties" cmblogconfig.properties
 
 # 6. Execute
+# set +e: evaluate the Java exit code below instead of set -e aborting the script
+set +e
 "$JAVA_CMD" $JAVA_OPTS -Dcm.home="$CONF_DIR" -cp "$CP" com.ibm.ecm.migration.Main "$CONFIG_FILE"
 
 exit_code=$?

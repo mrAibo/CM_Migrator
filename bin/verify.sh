@@ -46,7 +46,7 @@ fi
 
 # 3. Classpath
 CONF_DIR="$(pwd)/conf"
-CP="bin/cm-migrator.jar:lib/*:$CONF_DIR"
+CP="bin/cm-migrator.jar:lib/*:$CONF_DIR:/opt/IBM/cm87_api/cmgmt/connectors/"
 
 if [ ! -f "bin/cm-migrator.jar" ]; then
     echo "ERROR: cm-migrator.jar not found! Run ./bin/compile.sh first."
@@ -77,6 +77,7 @@ echo "Classpath: $CP"
 # 5. JVM Options (an start.sh angeglichen)
 JAVA_OPTS="-Xms1g -Xmx4g -Djava.io.tmpdir=/dev/shm"
 JAVA_OPTS="$JAVA_OPTS -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
+JAVA_OPTS="$JAVA_OPTS -XX:+UseStringDeduplication"  # aligned with start.sh
 
 # 6. Round 10: Diagnose-Schalter mit konservativen Defaults.
 #    Default sortMode = migrator (verifier-side false-positives vermeiden).
@@ -113,6 +114,8 @@ echo "---------------------------------------------"
     && cp "$CONF_DIR/cmblogconfig.properties" cmblogconfig.properties
 
 # 7. Execute
+# set +e: evaluate the Java exit code below instead of set -e aborting the script
+set +e
 "$JAVA_CMD" $JAVA_OPTS -Dcm.home="$CONF_DIR" -cp "$CP" com.ibm.ecm.migration.Verifier "$CONFIG_FILE"
 
 exit_code=$?
