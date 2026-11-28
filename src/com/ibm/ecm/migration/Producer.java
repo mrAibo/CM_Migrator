@@ -138,9 +138,9 @@ public class Producer implements Runnable {
 
         for (int i = 0; i < consumerCount; i++) {
             try {
-                boolean offered = false;
-
-                for (int attempt = 0; attempt < 20; attempt++) {
+                // Retry until success: consumers drain the queue, so space frees up. Giving up
+                // would leave fewer pills than consumers and hang the remaining consumers forever.
+                while (true) {
                     if (ShutdownCoordinator.isShuttingDown()) {
                         logger.info("Shutdown became active while enqueueing Poison Pills. Sent {}/{} pills.",
                                 sent, consumerCount);
@@ -148,7 +148,6 @@ public class Producer implements Runnable {
                     }
 
                     if (queue.offer(MigrationItem.POISON_PILL, 100, TimeUnit.MILLISECONDS)) {
-                        offered = true;
                         sent++;
                         break;
                     }
@@ -159,12 +158,6 @@ public class Producer implements Runnable {
                                 sent, consumerCount);
                         return;
                     }
-                }
-
-                if (!offered) {
-                    logger.warn("Could not enqueue Poison Pill {}/{} within timeout. QueueDepth={}",
-                            i + 1, consumerCount, queue.size());
-                    break;
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

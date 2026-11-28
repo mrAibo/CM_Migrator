@@ -354,6 +354,7 @@ Der Versand verwendet lokal `mutt`, sonst `mailx`. Fehlen beide oder scheitert d
 | Property / Env | Pflicht | Standardwert | Bedeutung | Sicherheitshinweis |
 |---|---|---|---|---|
 | `webgui.auth.enabled` | empfohlen ja | `true` | Basic-Auth-Schalter | nur explizites `false` deaktiviert; ungültiger Wert bricht ab |
+| `webgui.trustProxy` | nein | `false` | `X-Forwarded-For` als Client-IP verwenden | nur `true` hinter eigenem Reverse-Proxy; sonst umgeht ein gefälschter Header Rate-Limiting/Lockout |
 | `webgui.admin.user` | ja für Auth | Property, dann Env-Fallback `WEBGUI_ADMIN_USER` | Admin-User | fehlender/leerer Wert bricht vor Port-Bind ab |
 | `webgui.admin.password.hash` | Legacy-Alternative | kein Standardwert | exakt 64 Hex-Zeichen SHA-256 | ungesalzen, keine moderne Passwort-KDF; Datei schützen |
 | `webgui.admin.password` / `WEBGUI_ADMIN_PASSWORD` | alternativ | kein Standardwert | Klartextpasswort | Prozess-Env bevorzugen; nicht committen oder als Argument übergeben |

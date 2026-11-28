@@ -14,7 +14,7 @@ public class Main {
     }
 
     static int runCli(String[] args) {
-        System.out.println(ConsoleUI.banner("2.2.1"));
+        System.out.println(ConsoleUI.banner(OperatorConsole.VERSION));
         logger.info("Starting IBM CM Migrator V8.7...");
 
         String configPath = "conf/migration.properties";

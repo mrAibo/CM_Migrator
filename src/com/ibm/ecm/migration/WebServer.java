@@ -173,7 +173,7 @@ public class WebServer {
         String localIP = getLocalIPAddress();
         
         logger.info("============================================");
-        logger.info(" CM Migrator WebGUI v2.2");
+        logger.info(" CM Migrator WebGUI v{}", OperatorConsole.VERSION);
         logger.info(" Server started on http://localhost:{}", port);
         if (localIP != null) {
             logger.info("                    http://{}:{}", localIP, port);
@@ -982,7 +982,7 @@ public class WebServer {
                 "button.secondary{background:#64748b}" +
                 "</style></head><body>" +
                 "<div class='container'>" +
-                "<h1>🚀 CM Migrator v2.2.1 - WebGUI</h1>" +
+                "<h1>🚀 CM Migrator v" + OperatorConsole.VERSION + " - WebGUI</h1>" +
                 "<div class='card'>" +
                 "<h3>Status</h3>" +
                 "<p>Migration: <span class='status " + (migrationRunning.get() ? "running'>RUNNING" : "stopped'>STOPPED") + "</span></p>" +

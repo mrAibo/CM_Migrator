@@ -124,7 +124,7 @@ public class Verifier {
     /** Shared throwing verifier core used by CLI, WebGUI, and internal callers. */
     public static void run(String configPath) throws Exception {
         // Zeige den Start Banner
-        System.out.println(ConsoleUI.banner("2.2.1"));
+        System.out.println(ConsoleUI.banner(OperatorConsole.VERSION));
         System.out.println(ConsoleUI.info("Verification Tool (Robust Mode)"));
 
         consoleLogger.info("Starting Verification Tool (Robust Mode)...");

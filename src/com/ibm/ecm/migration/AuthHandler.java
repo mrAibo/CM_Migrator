@@ -43,6 +43,7 @@ public class AuthHandler implements HttpHandler {
     private final String adminUsername;
     private final String adminPasswordHash;
     private final boolean authEnabled;
+    private final boolean trustProxy;
     
     // Rate limiting: IP -> failed attempts count
     private static final Map<String, FailedLoginInfo> failedAttempts = new ConcurrentHashMap<>();
@@ -57,6 +58,7 @@ public class AuthHandler implements HttpHandler {
         validateConfiguration(config);
 
         this.authEnabled = isAuthEnabled(config);
+        this.trustProxy = "true".equalsIgnoreCase(config.getProperty("webgui.trustProxy", "false").trim());
         if (authEnabled) {
             this.adminUsername = firstNonBlank(
                     config.getProperty("webgui.admin.user"),
@@ -129,6 +131,7 @@ public class AuthHandler implements HttpHandler {
         this.adminUsername = username;
         this.adminPasswordHash = hashPassword(password);
         this.authEnabled = username != null && !username.isEmpty();
+        this.trustProxy = false;
     }
     
     @Override
@@ -235,10 +238,13 @@ public class AuthHandler implements HttpHandler {
      * Holt die Client-IP-Adresse.
      */
     private String getClientIP(HttpExchange exchange) {
-        // Prüfe X-Forwarded-For Header (für Reverse-Proxy)
-        String xff = exchange.getRequestHeaders().getFirst("X-Forwarded-For");
-        if (xff != null && !xff.isEmpty()) {
-            return xff.split(",")[0].trim();
+        // X-Forwarded-For nur hinter konfiguriertem Reverse-Proxy vertrauen (webgui.trustProxy=true),
+        // sonst fälscht ein Angreifer den Header und umgeht Rate-Limiting/Lockout.
+        if (trustProxy) {
+            String xff = exchange.getRequestHeaders().getFirst("X-Forwarded-For");
+            if (xff != null && !xff.isEmpty()) {
+                return xff.split(",")[0].trim();
+            }
         }
         return exchange.getRemoteAddress().getAddress().getHostAddress();
     }
