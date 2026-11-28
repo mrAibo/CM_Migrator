@@ -497,7 +497,6 @@ CREATE TABLE AUDIT_LOG (
 | `bin/cascade-delete-guard.sh` | Eigenständiger Containment-Guard |
 | `bin/build-release.sh` | Release-Paketierung |
 | `bin/deploy-source.sh` | Quellpaket-Erstellung |
-| `run.sh` | Historischer Launcher für Legacy-Prototyp |
 
 **v2.2.1 Verbesserungen:**
 - Einheitliche JVM-Parameter in allen Skripten

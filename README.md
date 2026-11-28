@@ -80,8 +80,6 @@ Diese Lifecycle-Eigenschaften sind lokal und strukturell getestet; ein Live-E2E-
 - Schreibrechte für Journal, Logs, Reports, temporäre Dateien, `status.html` und gegebenenfalls WebGUI-Run-Snapshots;
 - genügend freier Speicher für H2-Journale, Reports und Content-Temporärdateien.
 
-`pom.xml` dokumentiert den separaten Maven-/Legacy-Prototypen und gehört nicht zum aktiven, von `bin/compile.sh` gebauten Produktionsbaum.
-
 ### Optional
 
 - `python3` oder `python` für `bin/monitor.sh`;
@@ -95,7 +93,6 @@ Diese Lifecycle-Eigenschaften sind lokal und strukturell getestet; ein Live-E2E-
 | Pfad | Inhalt |
 |---|---|
 | `src/com/ibm/ecm/migration/` | aktueller, von `bin/compile.sh` gebauter Java-Quellbaum |
-| `src/main/java/com/example/migrator/` | separater Maven-/Legacy-Prototyp; nicht Teil des dokumentierten Builds |
 | `bin/` | Build-, Launcher-, Guard-, Monitor- und Release-Skripte; erzeugtes `cm-migrator.jar` bleibt ungetrackt |
 | `conf/` | neutrale Vorlagen sowie versionierte Log4j2-/Logging-Konfiguration; reale IBM-/Anwendungskonfigurationen bleiben lokal |
 | `lib/` | lokale Java-Abhängigkeiten einschließlich IBM-CM-, H2- und Logging-JARs |
@@ -236,8 +233,6 @@ Der Build:
 - schreibt Compiler-Ausgabe nach `compile.log`;
 - erstellt `bin/cm-migrator.jar`.
 
-Der separate Tree `src/main/java/com/example/migrator/` gehört zum Maven-/Legacy-Prototyp und wird von diesem Build nicht kompiliert.
-
 `target/`, `compile.log` und `bin/cm-migrator.jar` sind Build-Artefakte und laut `.gitignore` nicht für neue Commits vorgesehen. Der Build verwendet `javac` direkt und lädt keine Dependencies nach.
 
 ## Bekannte Einschränkungen
@@ -252,7 +247,6 @@ Der separate Tree `src/main/java/com/example/migrator/` gehört zum Maven-/Legac
 - WebGUI Basic Auth läuft ohne eingebautes TLS; der kompatible Passwort-Hash ist ein ungesalzener SHA-256-Hash.
 - `monitor.sh` stellt das Projektverzeichnis ohne Authentifizierung bereit.
 - H2-Journaling ist asynchron; ein Queue-Überlauf oder ein Writer, der beim Shutdown nicht rechtzeitig endet, ist ein offenes Betriebsrisiko.
-- Der separate `com.example.migrator`-Prototyp besitzt eigene Config-, Journal- und Delete-Semantik und ist nicht durch `bin/compile.sh` oder die aktuelle Testmatrix abgedeckt.
 - Der aktuelle Build kann Deprecation-/Unchecked-Warnungen ausgeben; diese sind nicht automatisch Buildfehler.
 - Produktive Performance und JNI-Kompatibilität benötigen eine Abnahme in der Zielumgebung.
 - Nach dem nominellen 24h-Worker-Timeout kann auf laufende SDK-Aufrufe unbegrenzt weitergewartet werden; diese Policy benötigt eine ausdrückliche Betriebsentscheidung.
