@@ -230,6 +230,7 @@ public class Producer implements Runnable {
         long fetched = 0;
         long enqueued = 0;
         long skipped = 0;
+        long refusedNotMigrated = 0;
         long started = System.currentTimeMillis();
 
         try {
@@ -238,12 +239,11 @@ public class Producer implements Runnable {
                 fetched++;
                 stats.incrementDiscovered();
                 String pid = ((DKPidICM) item.getPidObject()).pidString();
-                boolean alreadyDone = isDeleteMode
-                        ? journal.isDeleted(pid, sourceType)
-                        : journal.isMigrated(pid, sourceType);
+                Decision decision = decide(journal, pid, sourceType, isDeleteMode);
 
-                if (alreadyDone) {
+                if (decision != Decision.ENQUEUE) {
                     skipped++;
+                    if (decision == Decision.REFUSE_NOT_MIGRATED) refusedNotMigrated++;
                     stats.incrementSkipped();
                     continue;
                 }
@@ -269,10 +269,30 @@ public class Producer implements Runnable {
         // ponytail: total set by count pass in processTwoPass, not here
         // (fetched may differ from count when items are skipped)
 
+        if (refusedNotMigrated > 0) {
+            logger.warn("DELETE {}: {} source items NOT deleted because the journal has no SUCCESS "
+                    + "(never migrated or marked for re-migration). They remain as delete residuals.",
+                    sourceType, refusedNotMigrated);
+        }
+
         long duration = System.currentTimeMillis() - started;
         long avgFetch = fetched > 0 ? duration / fetched : 0;
         logger.info("{} STATS Type={} Fetched={} Enqueued={} Skipped={} AvgFetchMs={} QueueDepth={}",
                 strategy, sourceType, fetched, enqueued, skipped, avgFetch, queue.size());
+    }
+
+    enum Decision { ENQUEUE, SKIP_DONE, REFUSE_NOT_MIGRATED }
+
+    /**
+     * DELETE only removes source items the journal records as successfully migrated (SUCCESS);
+     * a query that also matches unmigrated items must never destroy their only copy.
+     */
+    static Decision decide(MigrationJournal journal, String pid, String sourceType, boolean isDeleteMode) {
+        if (!isDeleteMode) {
+            return journal.isMigrated(pid, sourceType) ? Decision.SKIP_DONE : Decision.ENQUEUE;
+        }
+        if (journal.isDeleted(pid, sourceType)) return Decision.SKIP_DONE;
+        return journal.isMigrated(pid, sourceType) ? Decision.ENQUEUE : Decision.REFUSE_NOT_MIGRATED;
     }
 
     static long countCandidates(DKDatastoreICM ds, String query) throws Exception {

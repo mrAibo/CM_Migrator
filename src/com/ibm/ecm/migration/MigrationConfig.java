@@ -367,7 +367,14 @@ public class MigrationConfig {
     }
 
     public boolean isDryRun() {
-        return propBool("DRY_RUN", false);
+        // Fail safe: only an explicit "false" allows real deletion. "yes", "1" or a typo
+        // used to parse as false and turned an intended dry run into a real source delete.
+        String v = prop("DRY_RUN", null);
+        if (v == null || v.trim().equalsIgnoreCase("false")) return false;
+        if (!v.trim().equalsIgnoreCase("true")) {
+            logger.warn("DRY_RUN={} is neither true nor false. Treating as DRY_RUN=true (no deletion).", v);
+        }
+        return true;
     }
 
     // ========================================================================

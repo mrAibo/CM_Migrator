@@ -263,9 +263,9 @@ Für `PROFILE` selbst existiert kein Code-Default. Der Vorlagenwert ist keine au
 | Property | Pflicht | Standardwert | Bedeutung | Sicherheitshinweis |
 |---|---|---|---|---|
 | `MIGRATE_ITEMTYPES` | ja im unterstützten Betrieb | leer im Config-Modell | Mapping `SourceType:DestinationType`; mehrere Einträge komma­getrennt | explizit setzen; leer migriert praktisch nicht „alle“ |
-| `OPERATION_MODE` | nein | `MIGRATE` | `MIGRATE`, `DELETE` oder Snapshot-Tracewert `VERIFY` | `DELETE` löscht Source-Objekte |
+| `OPERATION_MODE` | nein | `MIGRATE` | `MIGRATE`, `DELETE` oder Snapshot-Tracewert `VERIFY` | `DELETE` löscht nur Source-Objekte mit Journalstatus `SUCCESS`; nicht migrierte Treffer bleiben stehen und zählen als Delete-Residuen |
 | `FILTER_PREDICATE` | nein | leer | XQPE-Prädikat, an `/<ItemType>` angehängt | kein SQL; nur geprüfte Prädikate verwenden |
-| `DRY_RUN` | nein | `false` | verhindert reale Source-Löschung im `DELETE`-Pfad | wirkt nicht als Migrations-Dry-Run |
+| `DRY_RUN` | nein | `false` | verhindert reale Source-Löschung im `DELETE`-Pfad | wirkt nicht als Migrations-Dry-Run; nur exakt `false` löscht real, jeder andere Wert (`yes`, `1`, Tippfehler) gilt als `true` |
 | `STREAM_UPLOAD` | nein | `false` | setzt bei `true` eine JVM-Property | der aktuelle Uploader prüft das Enable-Flag nicht; nicht als verlässlicher Schalter behandeln |
 
 ### 6.5 Parallelität
